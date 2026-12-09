@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 围棋 — LLRUN</title>
+<meta name="description" content="AI 围棋对弈界面框架：棋盘、对局设置、对局信息、走子记录与 AI 分析区。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="bar">
+  <a class="wordmark" href="index.html">LLRUN</a>
+  <nav class="nav" aria-label="主导航">
+    <a href="index.html">主页</a>
+    <a href="mlp.html">代码</a>
+    <a href="go.html">围棋</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <h1 class="reveal">AI 围棋</h1>
+    <p class="statement reveal">和 AI 下棋的界面框架：一块 19 路棋盘，加上对局设置、对局信息、走子记录和分析区。</p>
+    <p class="notice reveal">当前只有界面。落子、AI 计算、计时、复盘都还没实现 —— 按钮是禁用的，数字是占位。</p>
+  </section>
+
+  <section class="go" id="game">
+    <div class="go-layout">
+
+      <div class="go-board">
+        <div class="board-wrap">
+          <svg class="board-svg" viewBox="0 0 100 100" role="img"
+               aria-label="19 路围棋棋盘，含 9 个星位">
+            <defs>
+              <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
+                <path d="M0 0 H5 M0 0 V5" fill="none" stroke="currentColor" stroke-width="0.2"/>
+              </pattern>
+            </defs>
+            <rect x="5" y="5" width="90" height="90" fill="url(#grid)"/>
+            <rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-width="0.35"/>
+            <g fill="currentColor">
+              <circle cx="20" cy="20" r="0.85"/><circle cx="50" cy="20" r="0.85"/><circle cx="80" cy="20" r="0.85"/>
+              <circle cx="20" cy="50" r="0.85"/><circle cx="50" cy="50" r="0.85"/><circle cx="80" cy="50" r="0.85"/>
+              <circle cx="20" cy="80" r="0.85"/><circle cx="50" cy="80" r="0.85"/><circle cx="80" cy="80" r="0.85"/>
+            </g>
+          </svg>
+          <p class="board-note">19 路棋盘 · 星位已标出 · 落子尚未实现</p>
+        </div>
+      </div>
+
+      <aside class="go-panel">
+        <h2>对局设置</h2>
+        <label class="field"><span>我方执</span>
+          <select disabled><option>黑棋（先手）</option><option>白棋（后手）</option></select>
+        </label>
+        <label class="field"><span>AI 引擎</span>
+          <select disabled><option>KataGo</option><option>Leela Zero</option><option>自定义模型</option></select>
+        </label>
+        <label class="field"><span>棋力</span>
+          <select disabled><option>入门 10 级</option><option>业余 5 级</option><option>业余 1 段</option></select>
+        </label>
+        <label class="field"><span>每步思考</span>
+          <select disabled><option>1 秒</option><option>3 秒</option><option>10 秒</option></select>
+        </label>
+        <label class="field"><span>让子</span>
+          <select disabled><option>不让子</option><option>让 2 子</option><option>让 4 子</option></select>
+        </label>
+        <label class="field"><span>贴目</span>
+          <input type="text" value="6.5" disabled>
+        </label>
+
+        <div class="btn-row">
+          <button class="btn-ghost" disabled>开始对局</button>
+          <button class="btn-ghost" disabled>停一手</button>
+          <button class="btn-ghost" disabled>悔棋</button>
+          <button class="btn-ghost" disabled>认输</button>
+        </div>
+
+        <h2>对局信息</h2>
+        <dl class="spec spec-tight">
+          <div><dt>手数</dt><dd>0</dd></div>
+          <div><dt>用时</dt><dd>00:00</dd></div>
+          <div><dt>AI 胜率</dt><dd>—</dd></div>
+        </dl>
+
+        <h2>走子记录</h2>
+        <ol class="moves"><li>尚无着法</li></ol>
+      </aside>
+
+    </div>
+  </section>
+
+  <section class="about" id="analysis">
+    <h2>AI 分析</h2>
+    <p>分析区预留给引擎输出：推荐落点、胜率曲线、候选着法。</p>
+    <div class="analysis-grid">
+      <div class="card"><h3>推荐落点</h3><p class="muted">未接入引擎</p></div>
+      <div class="card"><h3>胜率曲线</h3><p class="muted">未接入引擎</p></div>
+      <div class="card"><h3>候选着法</h3><p class="muted">未接入引擎</p></div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <p><a href="index.html">← 回到主页</a></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-name">LLRUN</p>
+  <p class="foot-note">© <span id="year">2026</span> · 由 GitHub Pages 托管</p>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
