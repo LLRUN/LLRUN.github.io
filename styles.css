@@ -1,4 +1,4 @@
-/* MySite — 设计令牌与基础样式
+﻿/* MySite — 设计令牌与基础样式
    规则：一种底色、一种正文色、一个强调色；无渐变、无静止阴影、无小标签帽。 */
 
 :root {
@@ -241,9 +241,112 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
   white-space: pre;
 }
 
+/* —— 围棋界面框架 —— */
+.go { padding-top: clamp(0.5rem, 1.5vw, 1.2rem); }
+.notice {
+  max-width: var(--measure);
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.go-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  gap: clamp(1.2rem, 3vw, 2.4rem);
+  align-items: start;
+  margin-top: 1.2rem;
+}
+.board-wrap {
+  background: var(--surface);
+  padding: clamp(0.9rem, 2vw, 1.6rem);
+}
+.board-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: rgb(17 20 19 / 0.5);
+}
+.board-note {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+.go-panel h2 {
+  font-size: 1rem;
+  margin: 1.6rem 0 0.5rem;
+}
+.go-panel h2:first-child { margin-top: 0; }
+.field {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.4rem 0;
+}
+.field > span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.field select,
+.field input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  min-width: 0;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid rgb(17 20 19 / 0.25);
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.3rem 0 0;
+}
+.btn-ghost {
+  font: inherit;
+  padding: 0.55em 1em;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgb(17 20 19 / 0.3);
+}
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.spec-tight { margin-top: 0.4rem; }
+.moves {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+}
+.moves li {
+  padding: 0.3rem 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.muted { color: var(--ink-soft); }
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.analysis-grid .card {
+  background: var(--surface);
+  padding: 1rem 1.2rem;
+}
+.analysis-grid h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.analysis-grid p { margin: 0; font-size: 0.92rem; }
+
+@media (max-width: 52rem) {
+  .go-layout { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 30rem) {
   .bar { gap: 0.5rem; }
   .nav { gap: 1rem; }
   .spec > div { grid-template-columns: 1fr; gap: 0.2rem; }
+  .field { grid-template-columns: 4.6rem 1fr; }
   .code { font-size: 0.78rem; padding: 1rem; }
 }
