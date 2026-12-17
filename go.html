@@ -23,7 +23,6 @@
 
   <section class="hero" id="top">
     <h1 class="reveal">AI 围棋</h1>
-    <p class="statement reveal">一块 19 路棋盘：你执黑先下，内置 AI 执白应你一手。</p>
   </section>
 
   <section class="go" id="game">
@@ -76,7 +75,7 @@
           <button class="btn-ghost" id="btn-resign">认输</button>
         </div>
 
-        <p class="go-status" id="go-status" role="status" aria-live="polite">点棋盘交叉点落子。</p>
+        <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
 
         <h2>对局信息</h2>
         <dl class="spec spec-tight">
@@ -86,19 +85,23 @@
           <div><dt>提子</dt><dd id="info-captures">黑 0 · 白 0</dd></div>
         </dl>
 
-        <h2>走子记录</h2>
-        <ol class="moves" id="move-list"><li>尚无着法</li></ol>
+        <details class="box" id="moves-box" open>
+          <summary>走子记录</summary>
+          <ol class="moves" id="move-list"><li>尚无着法</li></ol>
+        </details>
       </aside>
 
     </div>
   </section>
 
   <section class="about" id="analysis">
-    <h2>分析</h2>
-    <div class="analysis-grid">
-      <div class="card"><h3>AI 落点</h3><p id="ai-move" class="muted">—</p></div>
-      <div class="card"><h3>候选着法</h3><p id="ai-candidates" class="muted">—</p></div>
-    </div>
+    <details class="box" id="analysis-box" open>
+      <summary>分析</summary>
+      <div class="analysis-grid">
+        <div class="card"><h3>AI 落点</h3><p id="ai-move" class="muted">—</p></div>
+        <div class="card"><h3>候选着法</h3><p id="ai-candidates" class="muted">—</p></div>
+      </div>
+    </details>
   </section>
 
 </main>
