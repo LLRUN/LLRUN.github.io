@@ -1,4 +1,4 @@
-﻿/* MySite — 设计令牌与基础样式
+/* MySite — 设计令牌与基础样式
    规则：一种底色、一种正文色、一个强调色；无渐变、无静止阴影、无小标签帽。 */
 
 :root {
@@ -266,6 +266,35 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
   width: 100%;
   height: auto;
   color: rgb(17 20 19 / 0.5);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.board-labels text {
+  font-size: 2.4px;
+  fill: rgb(17 20 19 / 0.45);
+  font-family: inherit;
+  user-select: none;
+  pointer-events: none;
+}
+.board-stones { pointer-events: none; }
+.go-status {
+  margin: 1rem 0 0;
+  padding: 0.55rem 0.75rem;
+  background: var(--surface);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.btn-ghost:not(:disabled) { cursor: pointer; }
+.btn-ghost:not(:disabled):hover,
+.btn-ghost:not(:disabled):focus-visible {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+.moves {
+  max-height: 16rem;
+  overflow-y: auto;
 }
 .board-note {
   margin: 0.9rem 0 0;
