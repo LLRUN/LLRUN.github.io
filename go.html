@@ -24,7 +24,6 @@
   <section class="hero" id="top">
     <h1 class="reveal">AI 围棋</h1>
     <p class="statement reveal">一块 19 路棋盘：你执黑先下，内置 AI 执白应你一手。</p>
-    <p class="notice reveal">点交叉点落子即可，AI 会用简单规则回你一手（不是 KataGo，棋力有限）。也可以把「对局模式」切成双人对弈，两人轮流下。</p>
   </section>
 
   <section class="go" id="game">
@@ -49,7 +48,6 @@
             <g id="go-labels" class="board-labels"></g>
             <g id="go-stones" class="board-stones"></g>
           </svg>
-          <p class="board-note">点击交叉点落子 · 你执黑先行 · 提子 / 打劫 / 禁入点 / 停一手 / 悔棋 / 数子都已生效</p>
         </div>
       </div>
 
@@ -61,17 +59,11 @@
             <option value="two">双人对弈（本机）</option>
           </select>
         </label>
-        <label class="field"><span>AI 引擎</span>
-          <select disabled><option>内置启发式（本地）</option></select>
-        </label>
         <label class="field"><span>棋力</span>
           <select id="strength">
             <option value="easy">入门（更随机）</option>
             <option value="normal" selected>普通</option>
           </select>
-        </label>
-        <label class="field"><span>让子</span>
-          <select disabled><option>不让子</option></select>
         </label>
         <label class="field"><span>贴目</span>
           <input id="komi" type="text" value="6.5" inputmode="decimal" aria-label="贴目">
@@ -84,7 +76,7 @@
           <button class="btn-ghost" id="btn-resign">认输</button>
         </div>
 
-        <p class="go-status" id="go-status" role="status" aria-live="polite">你执黑先下：点棋盘交叉点落子。</p>
+        <p class="go-status" id="go-status" role="status" aria-live="polite">点棋盘交叉点落子。</p>
 
         <h2>对局信息</h2>
         <dl class="spec spec-tight">
@@ -102,17 +94,11 @@
   </section>
 
   <section class="about" id="analysis">
-    <h2>AI 分析</h2>
-    <p>AI 是本地启发式：优先提子、救自己的棋、避免填自己的眼，再加一点随机；棋力有限，胜率曲线还没实现。</p>
+    <h2>分析</h2>
     <div class="analysis-grid">
-      <div class="card"><h3>AI 落点</h3><p id="ai-move" class="muted">等待 AI 落子</p></div>
-      <div class="card"><h3>胜率曲线</h3><p class="muted">未实现（占位）</p></div>
+      <div class="card"><h3>AI 落点</h3><p id="ai-move" class="muted">—</p></div>
       <div class="card"><h3>候选着法</h3><p id="ai-candidates" class="muted">—</p></div>
     </div>
-  </section>
-
-  <section class="contact">
-    <p><a href="index.html">← 回到主页</a></p>
   </section>
 
 </main>
