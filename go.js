@@ -138,6 +138,25 @@
   };
 
   /**
+   * 复制一份当前局面，用于“试下”（AI 模拟用），不会改动原引擎。
+   * @returns {GoEngine} 新的引擎实例，盘面/回合/提子/打劫状态与当前一致
+   * 易错点：history 故意不带过去（AI 只需要盘面）；last 是拷贝，避免共享引用。
+   */
+  GoEngine.prototype.clone = function () {
+    var e = new GoEngine(this.size, this.komi);
+    e.board = this.board.slice();
+    e.turn = this.turn;
+    e.captures = { 1: this.captures[1], 2: this.captures[2] };
+    e.history = [];
+    e.ko = this.ko;
+    e.passes = this.passes;
+    e.over = this.over;
+    e.result = this.result;
+    e.last = this.last ? { x: this.last.x, y: this.last.y } : null;
+    return e;
+  };
+
+  /**
    * 尝试在当前手方 (x,y) 落子。
    * @param {number} x 列
    * @param {number} y 行
@@ -232,14 +251,16 @@
   };
 
   /**
-   * 当前手方认输。
+   * 指定颜色认输（不传则默认当前手方）。
+   * @param {number} [color] 1 黑 / 2 白，认输的一方
    * @returns {{ok:boolean, reason?:string, result?:string}}
    * 易错点：对局已结束时不再接受认输。
    */
-  GoEngine.prototype.resign = function () {
+  GoEngine.prototype.resign = function (color) {
     if (this.over) return { ok: false, reason: '对局已结束' };
-    var loser = this.turn === 1 ? '黑' : '白';
-    var winner = this.turn === 1 ? '白' : '黑';
+    var c = (color === 1 || color === 2) ? color : this.turn;
+    var loser = c === 1 ? '黑' : '白';
+    var winner = c === 1 ? '白' : '黑';
     this.over = true;
     this.result = loser + '方认输，' + winner + '方胜';
     return { ok: true, result: this.result };
@@ -313,6 +334,95 @@
     return LETTERS[x] + (this.size - y);
   };
 
+  /**
+   * 内置启发式 AI：对每个合法空点做一次「模拟落子 + 简单评分」，取最高分的点。
+   * @param {GoEngine} engine 当前局面（不会被修改；内部用 clone 模拟）
+   * @param {{noise?:number}} [opts] noise 为随机扰动幅度，越大越「入门」
+   * @returns {{pass:boolean, x?:number, y?:number, candidates:Array<{x:number,y:number,score:number}>}}
+   * 评分思路（易错点：全程在副本上模拟，绝不能改真实盘面）：
+   *   提子 +30/子；救自己只剩 1 气的棋块；避免自己落子后只剩 1 气（除非提子）；
+   *   避免填自己的眼；靠近已有棋子、三四线加分；把对方打成只剩 1 气加分；最后加随机扰动。
+   */
+  function chooseAIMove(engine, opts) {
+    opts = opts || {};
+    var noise = opts.noise || 0;
+    var size = engine.size;
+    var color = engine.turn;
+    var opp = 3 - color;
+    var scored = [];
+
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        if (engine.get(x, y) !== 0) continue;
+        if (engine.ko === engine.idx(x, y)) continue;
+
+        var sim = engine.clone();
+        var res = sim.play(x, y);
+        if (!res.ok) continue;
+
+        var score = res.captured.length * 30;
+        var d, nx, ny;
+
+        // 救自己只剩一口气的相邻棋块（用真实盘面判断落子前的状态）
+        for (d = 0; d < 4; d++) {
+          nx = x + DIRS[d][0];
+          ny = y + DIRS[d][1];
+          if (engine.get(nx, ny) === color) {
+            var g = engine.group(engine.board, nx, ny, color);
+            if (g.liberties.size === 1) score += g.points.length * 8 + 6;
+          }
+        }
+
+        // 落子后自己只剩一口气（且没提子）= 送吃，扣分
+        var ownAfter = sim.group(sim.board, x, y, color);
+        if (ownAfter.liberties.size === 1 && res.captured.length === 0) score -= 12;
+
+        // 不填自己的眼：四个正方向都是自己的子（棋盘外当作自家边界，角落的眼也算）
+        var ownAround = 0;
+        for (d = 0; d < 4; d++) {
+          nx = x + DIRS[d][0];
+          ny = y + DIRS[d][1];
+          var v = engine.get(nx, ny);
+          if (v === -1 || v === color) ownAround++;
+        }
+        if (ownAround === 4) score -= 40;
+
+        // 靠近现有棋子加分
+        var contact = 0;
+        for (d = 0; d < 4; d++) {
+          if (engine.get(x + DIRS[d][0], y + DIRS[d][1]) !== 0) contact++;
+        }
+        score += contact * 2;
+
+        // 边线偏好：一线很亏，二线略亏，三/四线略好
+        var edge = Math.min(x, y, size - 1 - x, size - 1 - y);
+        if (edge === 0) score -= 6;
+        else if (edge === 1) score -= 2;
+        else if (edge === 2 || edge === 3) score += 2;
+
+        // 把对方打成只剩一口气（叫吃）加分
+        for (d = 0; d < 4; d++) {
+          nx = x + DIRS[d][0];
+          ny = y + DIRS[d][1];
+          if (sim.get(nx, ny) === opp) {
+            var og = sim.group(sim.board, nx, ny, opp);
+            if (og.liberties.size === 1) score += 4;
+          }
+        }
+
+        if (noise > 0) score += Math.random() * noise;
+        scored.push({ x: x, y: y, score: score });
+      }
+    }
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var top = scored.slice(0, 5);
+    if (!scored.length || scored[0].score <= -20) {
+      return { pass: true, candidates: top };
+    }
+    return { pass: false, x: scored[0].x, y: scored[0].y, candidates: top };
+  }
+
   /* ============================ 界面 ============================ */
 
   /**
@@ -348,6 +458,10 @@
     var infoTurn = document.getElementById('info-turn');
     var infoCaptures = document.getElementById('info-captures');
     var komiInput = document.getElementById('komi');
+    var modeSelect = document.getElementById('mode');
+    var strengthSelect = document.getElementById('strength');
+    var aiMoveEl = document.getElementById('ai-move');
+    var aiCandEl = document.getElementById('ai-candidates');
     var btnStart = document.getElementById('btn-start');
     var btnPass = document.getElementById('btn-pass');
     var btnUndo = document.getElementById('btn-undo');
@@ -356,6 +470,15 @@
 
     var engine = new GoEngine(19, 6.5);
     var timer = { seconds: 0, handle: null };
+    var aiSeq = 0; // 递增令牌：作废还没执行的 AI 回调（悔棋/开新局时用）
+
+    /**
+     * 当前是否为「人机对弈」模式。
+     * @returns {boolean} true = 你执黑、AI 执白；false = 本机双人
+     */
+    function isAIMode() {
+      return !!(modeSelect && modeSelect.value === 'ai');
+    }
 
     /**
      * 在棋盘四周画出列字母与行号（只画一次，位置由步长 5 决定）。
@@ -459,7 +582,13 @@
     function updateInfo() {
       infoMoves.textContent = String(engine.history.length);
       infoTime.textContent = fmtTime(timer.seconds);
-      infoTurn.textContent = engine.over ? '—' : (engine.turn === 1 ? '黑棋' : '白棋');
+      if (engine.over) {
+        infoTurn.textContent = '—';
+      } else if (isAIMode()) {
+        infoTurn.textContent = engine.turn === 1 ? '黑棋（你）' : '白棋（AI）';
+      } else {
+        infoTurn.textContent = engine.turn === 1 ? '黑棋' : '白棋';
+      }
       infoCaptures.textContent = '黑 ' + engine.captures[1] + ' · 白 ' + engine.captures[2];
     }
 
@@ -533,6 +662,7 @@
      * @returns {void}
      */
     function makeMove(x, y) {
+      if (isAIMode() && engine.turn === 2) { setStatus('轮到 AI 落子，请稍等。'); return; }
       var color = engine.turn;
       var res = engine.play(x, y);
       if (!res.ok) { setStatus(res.reason); return; }
@@ -542,6 +672,44 @@
       if (engine.over) msg = '';
       setStatus(msg + (engine.over ? '' : '。轮到' + (engine.turn === 1 ? '黑' : '白') + '方。'));
       renderAll();
+      if (isAIMode()) scheduleAI();
+    }
+
+    /**
+     * 轮到 AI 时延迟一会儿再落子（让人看得清 AI 的应对）。
+     * @returns {void}
+     * 易错点：用 aiSeq 令牌作废旧回调 —— 用户中途悔棋/开新局时，旧的 setTimeout 不能再落子。
+     *          也绝不阻塞界面：只做几千次简单评分，耗时在毫秒级。
+     */
+    function scheduleAI() {
+      if (!isAIMode() || engine.over || engine.turn !== 2) return;
+      var seq = ++aiSeq;
+      setStatus('AI 思考中…');
+      global.setTimeout(function () {
+        if (seq !== aiSeq) return;
+        if (engine.over || engine.turn !== 2 || !isAIMode()) return;
+        var strength = strengthSelect ? strengthSelect.value : 'normal';
+        var noise = strength === 'easy' ? 10 : 3;
+        var pick = chooseAIMove(engine, { noise: noise });
+        if (pick.pass) {
+          engine.pass();
+          setStatus(engine.over ? engine.result : 'AI 停一手。轮到黑方（你）。');
+          renderAll();
+          return;
+        }
+        var r = engine.play(pick.x, pick.y);
+        if (!r.ok) { engine.pass(); setStatus('AI 无处可下，停一手。'); renderAll(); return; }
+        var cd = engine.coordName(pick.x, pick.y);
+        if (aiMoveEl) aiMoveEl.textContent = cd;
+        if (aiCandEl) {
+          aiCandEl.textContent = pick.candidates.map(function (c) {
+            return engine.coordName(c.x, c.y) + '（' + c.score.toFixed(1) + '）';
+          }).join('、');
+        }
+        setStatus('AI 白 ' + cd + ' 落子' + (r.captured.length ? '，提 ' + r.captured.length + ' 子' : '') +
+          (engine.over ? '' : '。轮到黑方（你）。'));
+        renderAll();
+      }, 350);
     }
 
     /**
@@ -549,6 +717,7 @@
      * @returns {void}
      */
     function doPass() {
+      if (isAIMode() && engine.turn === 2) { setStatus('轮到 AI 落子，请稍等。'); return; }
       var color = engine.turn;
       var res = engine.pass();
       if (!res.ok) { setStatus(res.reason); return; }
@@ -560,6 +729,7 @@
       }
       setStatus((color === 1 ? '黑' : '白') + '方停一手。轮到' + (engine.turn === 1 ? '黑' : '白') + '方。');
       renderAll();
+      if (isAIMode()) scheduleAI();
     }
 
     /**
@@ -567,11 +737,17 @@
      * @returns {void}
      */
     function doUndo() {
+      aiSeq++; // 作废可能还没执行的 AI 回调
       var h = engine.undo();
       if (!h) { setStatus('没有可以悔的棋了。'); return; }
-      var what = h.type === 'pass' ? '停一手' : engine.coordName(h.x, h.y);
-      setStatus('已悔棋：撤销 ' + (h.color === 1 ? '黑' : '白') + ' ' + what + '。轮到' +
-        (engine.turn === 1 ? '黑' : '白') + '方。');
+      if (isAIMode()) {
+        // 人机模式：连悔到重新轮到黑方（你）为止，避免悔一步 AI 又立刻下回来
+        while (engine.turn !== 1 && engine.history.length) {
+          var extra = engine.undo();
+          if (!extra) break;
+        }
+      }
+      setStatus('已悔棋。轮到' + (engine.turn === 1 ? '黑方（你）' : (isAIMode() ? '白方（AI）' : '白方')) + '。');
       renderAll();
     }
 
@@ -581,9 +757,11 @@
      */
     function doResign() {
       if (engine.over) { setStatus('对局已经结束了，点「开始对局」开新局。'); return; }
-      var who = engine.turn === 1 ? '黑' : '白';
-      if (!global.confirm('当前轮到' + who + '方，确定认输吗？')) return;
-      var res = engine.resign();
+      var whoColor = isAIMode() ? 1 : engine.turn;
+      var who = whoColor === 1 ? '黑' : '白';
+      if (!global.confirm('确定由' + who + '方认输吗？')) return;
+      aiSeq++;
+      var res = engine.resign(whoColor);
       setStatus(res.ok ? res.result : res.reason);
       renderAll();
     }
@@ -593,12 +771,17 @@
      * @returns {void}
      */
     function doStart() {
+      aiSeq++;
       var k = parseFloat(komiInput.value);
       if (isNaN(k)) k = 6.5;
       engine = new GoEngine(19, k);
       resetTimer();
+      if (aiMoveEl) aiMoveEl.textContent = '等待 AI 落子';
+      if (aiCandEl) aiCandEl.textContent = '—';
       renderAll();
-      setStatus('新对局开始：黑先。点棋盘交叉点落子。');
+      setStatus(isAIMode()
+        ? '新对局开始：你执黑先下，AI 执白。点棋盘交叉点落子。'
+        : '新对局开始：黑先。点棋盘交叉点落子。');
     }
 
     svg.addEventListener('click', onBoardClick);
@@ -606,6 +789,7 @@
     if (btnPass) btnPass.addEventListener('click', doPass);
     if (btnUndo) btnUndo.addEventListener('click', doUndo);
     if (btnResign) btnResign.addEventListener('click', doResign);
+    if (modeSelect) modeSelect.addEventListener('change', doStart);
 
     drawLabels();
     renderAll();
@@ -613,9 +797,10 @@
 
   /* 导出：浏览器挂到 window.GoEngine（方便调试），Node 里可 require 做单测 */
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { GoEngine: GoEngine };
+    module.exports = { GoEngine: GoEngine, chooseAIMove: chooseAIMove };
   } else {
     global.GoEngine = GoEngine;
+    global.chooseAIMove = chooseAIMove;
   }
 
   if (typeof document !== 'undefined') {
