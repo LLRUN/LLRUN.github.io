@@ -15,93 +15,83 @@
   <nav class="nav" aria-label="主导航">
     <a href="index.html">主页</a>
     <a href="mlp.html">代码</a>
-    <a href="go.html">围棋</a>
+    <a href="go.html" aria-current="page">围棋</a>
   </nav>
 </header>
 
 <main id="main">
 
-  <section class="hero" id="top">
-    <h1 class="reveal">AI 围棋</h1>
-  </section>
-
   <section class="go" id="game">
-    <div class="go-layout">
+    <h1>AI 围棋</h1>
 
-      <div class="go-board">
-        <div class="board-wrap">
-          <svg class="board-svg" id="go-board" viewBox="0 0 100 100" role="img"
-               aria-label="19 路围棋棋盘，含 9 个星位，点击交叉点落子">
-            <defs>
-              <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
-                <path d="M0 0 H5 M0 0 V5" fill="none" stroke="currentColor" stroke-width="0.2"/>
-              </pattern>
-            </defs>
-            <rect x="5" y="5" width="90" height="90" fill="url(#grid)"/>
-            <rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-width="0.35"/>
-            <g fill="currentColor">
-              <circle cx="20" cy="20" r="0.85"/><circle cx="50" cy="20" r="0.85"/><circle cx="80" cy="20" r="0.85"/>
-              <circle cx="20" cy="50" r="0.85"/><circle cx="50" cy="50" r="0.85"/><circle cx="80" cy="50" r="0.85"/>
-              <circle cx="20" cy="80" r="0.85"/><circle cx="50" cy="80" r="0.85"/><circle cx="80" cy="80" r="0.85"/>
-            </g>
-            <g id="go-labels" class="board-labels"></g>
-            <g id="go-stones" class="board-stones"></g>
-          </svg>
-        </div>
-      </div>
-
-      <aside class="go-panel">
-        <h2>对局设置</h2>
-        <label class="field"><span>对局模式</span>
-          <select id="mode">
-            <option value="ai" selected>人机对弈（AI 执白）</option>
-            <option value="two">双人对弈（本机）</option>
-          </select>
-        </label>
-        <label class="field"><span>棋力</span>
-          <select id="strength">
-            <option value="easy">入门（更随机）</option>
-            <option value="normal" selected>普通</option>
-          </select>
-        </label>
-        <label class="field"><span>贴目</span>
-          <input id="komi" type="text" value="6.5" inputmode="decimal" aria-label="贴目">
-        </label>
-
-        <div class="btn-row">
-          <button class="btn-primary" id="btn-start">开始对局</button>
-          <button class="btn-ghost" id="btn-pass">停一手</button>
-          <button class="btn-ghost" id="btn-undo">悔棋</button>
-          <button class="btn-ghost" id="btn-resign">认输</button>
-        </div>
-
-        <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
-
-        <h2>对局信息</h2>
-        <dl class="spec spec-tight">
-          <div><dt>手数</dt><dd id="info-moves">0</dd></div>
-          <div><dt>用时</dt><dd id="info-time">00:00</dd></div>
-          <div><dt>轮到</dt><dd id="info-turn">黑棋（你）</dd></div>
-          <div><dt>提子</dt><dd id="info-captures">黑 0 · 白 0</dd></div>
-        </dl>
-
-        <details class="box" id="moves-box" open>
-          <summary>走子记录</summary>
-          <ol class="moves" id="move-list"><li>尚无着法</li></ol>
-        </details>
-      </aside>
-
+    <div class="go-controls">
+      <label class="field"><span>对局模式</span>
+        <select id="mode">
+          <option value="ai" selected>人机对弈（AI 执白）</option>
+          <option value="two">双人对弈（本机）</option>
+        </select>
+      </label>
+      <label class="field"><span>棋力</span>
+        <select id="strength">
+          <option value="easy">入门（更随机）</option>
+          <option value="normal" selected>普通</option>
+        </select>
+      </label>
+      <label class="field"><span>贴目</span>
+        <input id="komi" type="text" value="6.5" inputmode="decimal" aria-label="贴目">
+      </label>
     </div>
-  </section>
 
-  <section class="about" id="analysis">
-    <details class="box" id="analysis-box" open>
-      <summary>分析</summary>
-      <div class="analysis-grid">
-        <div class="card"><h3>AI 落点</h3><p id="ai-move" class="muted">—</p></div>
-        <div class="card"><h3>候选着法</h3><p id="ai-candidates" class="muted">—</p></div>
-      </div>
-    </details>
+    <div class="board-wrap">
+      <svg class="board-svg" id="go-board" viewBox="0 0 100 100" role="img"
+           aria-label="19 路围棋棋盘，含 9 个星位，点击交叉点落子">
+        <defs>
+          <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
+            <path d="M0 0 H5 M0 0 V5" fill="none" stroke="currentColor" stroke-width="0.2"/>
+          </pattern>
+        </defs>
+        <rect x="5" y="5" width="90" height="90" fill="url(#grid)"/>
+        <rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-width="0.35"/>
+        <g fill="currentColor">
+          <circle cx="20" cy="20" r="0.85"/><circle cx="50" cy="20" r="0.85"/><circle cx="80" cy="20" r="0.85"/>
+          <circle cx="20" cy="50" r="0.85"/><circle cx="50" cy="50" r="0.85"/><circle cx="80" cy="50" r="0.85"/>
+          <circle cx="20" cy="80" r="0.85"/><circle cx="50" cy="80" r="0.85"/><circle cx="80" cy="80" r="0.85"/>
+        </g>
+        <g id="go-labels" class="board-labels"></g>
+        <g id="go-stones" class="board-stones"></g>
+      </svg>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-start">开始对局</button>
+      <button class="btn-ghost" id="btn-pass">停一手</button>
+      <button class="btn-ghost" id="btn-undo">悔棋</button>
+      <button class="btn-ghost" id="btn-resign">认输</button>
+    </div>
+
+    <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
+
+    <dl class="info-row">
+      <div><dt>手数</dt><dd id="info-moves">0</dd></div>
+      <div><dt>用时</dt><dd id="info-time">00:00</dd></div>
+      <div><dt>轮到</dt><dd id="info-turn">黑棋（你）</dd></div>
+      <div><dt>提子</dt><dd id="info-captures">黑 0 · 白 0</dd></div>
+    </dl>
+
+    <div class="go-panels">
+      <details class="box" id="moves-box" open>
+        <summary>走子记录</summary>
+        <ol class="moves" id="move-list"><li>尚无着法</li></ol>
+      </details>
+
+      <details class="box" id="analysis-box" open>
+        <summary>分析</summary>
+        <dl class="analysis-list">
+          <div><dt>AI 落点</dt><dd id="ai-move">—</dd></div>
+          <div><dt>候选着法</dt><dd id="ai-candidates">—</dd></div>
+        </dl>
+      </details>
+    </div>
   </section>
 
 </main>
