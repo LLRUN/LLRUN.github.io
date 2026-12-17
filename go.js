@@ -367,14 +367,14 @@
       for (var x = 0; x < 19; x++) {
         var t = document.createElementNS(ns, 'text');
         t.setAttribute('x', String(5 + x * 5));
-        t.setAttribute('y', '3.2');
+        t.setAttribute('y', '2.3');
         t.setAttribute('text-anchor', 'middle');
         t.textContent = LETTERS[x];
         frag.appendChild(t);
       }
       for (var y = 0; y < 19; y++) {
         var n = document.createElementNS(ns, 'text');
-        n.setAttribute('x', '2.4');
+        n.setAttribute('x', '1.8');
         n.setAttribute('y', String(5 + y * 5 + 0.8));
         n.setAttribute('text-anchor', 'middle');
         n.textContent = String(19 - y);
