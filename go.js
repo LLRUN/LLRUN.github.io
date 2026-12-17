@@ -246,13 +246,17 @@
     return LETTERS[x] + (this.size - y);
   };
 
-  /** 启发式 AI：给每个合法点打分取最高（提子、救棋、不填眼、三四线等）。 */
+  /** 启发式 AI：给每个合法点打分取最高（提子、救棋、防送吃、打吃、真眼、布局等）。 */
   function chooseAIMove(engine, opts) {
     opts = opts || {};
     var noise = opts.noise || 0;
     var size = engine.size;
     var color = engine.turn;
     var opp = 3 - color;
+    var center = (size - 1) / 2;
+    var opening = engine.history.length < 12;
+    var starLine = size >= 13 ? 3 : 2;
+    var DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
     var scored = [];
 
     for (var y = 0; y < size; y++) {
@@ -264,48 +268,97 @@
         var res = sim.play(x, y);
         if (!res.ok) continue;
 
-        var score = res.captured.length * 30;
-        var d, nx, ny;
+        var score = res.captured.length * 35;
+        var d, q, nx, ny;
 
+        // 救自己只剩一口气的相邻棋块（同一块只算一次）
+        var seenOwn = {};
         for (d = 0; d < 4; d++) {
           nx = x + DIRS[d][0];
           ny = y + DIRS[d][1];
           if (engine.get(nx, ny) === color) {
             var g = engine.group(engine.board, nx, ny, color);
-            if (g.liberties.size === 1) score += g.points.length * 8 + 6;
+            if (g.liberties.size === 1 && !seenOwn[g.points[0]]) {
+              seenOwn[g.points[0]] = 1;
+              score += g.points.length * 25 + 15;
+            }
           }
         }
 
-        var ownAfter = sim.group(sim.board, x, y, color);
-        if (ownAfter.liberties.size === 1 && res.captured.length === 0) score -= 12;
+        // 落子后自己的气
+        var own = sim.group(sim.board, x, y, color);
+        var libs = own.liberties.size;
+        score += Math.min(libs, 6) * 2.5;
 
-        var ownAround = 0;
-        for (d = 0; d < 4; d++) {
-          nx = x + DIRS[d][0];
-          ny = y + DIRS[d][1];
-          var v = engine.get(nx, ny);
-          if (v === -1 || v === color) ownAround++;
+        // 送吃：自己只剩一口气且没提子；再模拟对手提掉，确认是否真的会被吃
+        if (libs === 1 && res.captured.length === 0) {
+          score -= 20 + own.points.length * 10;
+          var only = null;
+          own.liberties.forEach(function (li) { only = li; });
+          if (only !== null) {
+            var lx = only % size, ly = Math.floor(only / size);
+            var reply = sim.clone();
+            var rr = reply.play(lx, ly);
+            if (rr.ok && rr.captured.length > 0) {
+              score -= own.points.length * 20 + 20;
+            }
+          }
         }
-        if (ownAround === 4) score -= 40;
 
-        var contact = 0;
+        // 周围棋子统计：棋盘外算自家墙（为了判断角落真眼）
+        var ownAround = 0, ownN = 0, oppN = 0;
         for (d = 0; d < 4; d++) {
-          if (engine.get(x + DIRS[d][0], y + DIRS[d][1]) !== 0) contact++;
+          var v = engine.get(x + DIRS[d][0], y + DIRS[d][1]);
+          if (v === -1) ownAround++;
+          else if (v === color) { ownAround++; ownN++; }
+          else if (v === opp) oppN++;
         }
-        score += contact * 2;
+        var contact = ownN + oppN;
 
-        var edge = Math.min(x, y, size - 1 - x, size - 1 - y);
-        if (edge === 0) score -= 6;
-        else if (edge === 1) score -= 2;
-        else if (edge === 2 || edge === 3) score += 2;
+        // 不填自己的真眼
+        if (ownAround === 4) {
+          var diagSafe = 0;
+          for (q = 0; q < 4; q++) {
+            var dv = engine.get(x + DIAG[q][0], y + DIAG[q][1]);
+            if (dv === -1 || dv === color) diagSafe++;
+          }
+          if (diagSafe >= 3) score -= 80;
+          else score -= 5;
+        } else if (ownAround >= 3) {
+          score -= 6;
+        }
+        if (oppN >= 3 && ownN === 0) score -= 8;
 
+        // 打吃对方（落子后对方相邻棋块只剩 1 气）
+        var seenOpp = {};
         for (d = 0; d < 4; d++) {
           nx = x + DIRS[d][0];
           ny = y + DIRS[d][1];
           if (sim.get(nx, ny) === opp) {
             var og = sim.group(sim.board, nx, ny, opp);
-            if (og.liberties.size === 1) score += 4;
+            if (og.liberties.size === 1 && !seenOpp[og.points[0]]) {
+              seenOpp[og.points[0]] = 1;
+              score += og.points.length * 2 + 2;
+            }
           }
+        }
+
+        // 接触与边线
+        score += contact * (opening ? 1 : 2);
+
+        var edge = Math.min(x, y, size - 1 - x, size - 1 - y);
+        if (edge === 0) score -= 12;
+        else if (edge === 1) score -= 4;
+        else if (edge === 2) score += 1;
+        else if (edge === 3) score += 3;
+
+        // 开局偏好星位
+        if (opening) {
+          var onStarX = (x === starLine || x === size - 1 - starLine ||
+            (size % 2 === 1 && x === Math.floor(center)));
+          var onStarY = (y === starLine || y === size - 1 - starLine ||
+            (size % 2 === 1 && y === Math.floor(center)));
+          if (onStarX && onStarY) score += 6;
         }
 
         if (noise > 0) score += Math.random() * noise;
@@ -315,7 +368,7 @@
 
     scored.sort(function (a, b) { return b.score - a.score; });
     var top = scored.slice(0, 5);
-    if (!scored.length || scored[0].score <= -20) {
+    if (!scored.length || scored[0].score <= -15) {
       return { pass: true, candidates: top };
     }
     return { pass: false, x: scored[0].x, y: scored[0].y, candidates: top };
