@@ -246,7 +246,8 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
 .notice {
   max-width: var(--measure);
   padding: 0.9rem 1.1rem;
-  background: var(--surface);
+  background: #e6f0ea;
+  border-left: 3px solid var(--accent);
   font-size: 0.95rem;
   line-height: 1.55;
 }
@@ -258,21 +259,22 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
   margin-top: 1.2rem;
 }
 .board-wrap {
-  background: var(--surface);
+  background: #ffffff;
+  border: 1px solid rgb(15 107 92 / 0.25);
   padding: clamp(0.9rem, 2vw, 1.6rem);
 }
 .board-svg {
   display: block;
   width: 100%;
   height: auto;
-  color: rgb(17 20 19 / 0.5);
+  color: rgb(15 107 92 / 0.55);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .board-labels text {
   font-size: 2.4px;
-  fill: rgb(17 20 19 / 0.45);
+  fill: rgb(15 107 92 / 0.7);
   font-family: inherit;
   user-select: none;
   pointer-events: none;
@@ -281,16 +283,35 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
 .go-status {
   margin: 1rem 0 0;
   padding: 0.55rem 0.75rem;
-  background: var(--surface);
+  background: #e6f0ea;
+  border-left: 3px solid var(--accent);
   font-size: 0.9rem;
   line-height: 1.5;
 }
 .btn-ghost:not(:disabled) { cursor: pointer; }
 .btn-ghost:not(:disabled):hover,
 .btn-ghost:not(:disabled):focus-visible {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary {
+  font: inherit;
+  padding: 0.55em 1em;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  cursor: pointer;
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
   background: var(--ink);
-  color: var(--ground);
   border-color: var(--ink);
+  color: #fff;
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .moves {
   max-height: 16rem;
@@ -304,6 +325,7 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
 .go-panel h2 {
   font-size: 1rem;
   margin: 1.6rem 0 0.5rem;
+  color: var(--accent);
 }
 .go-panel h2:first-child { margin-top: 0; }
 .field {
@@ -324,7 +346,7 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
   min-width: 0;
   background: #fff;
   color: var(--ink);
-  border: 1px solid rgb(17 20 19 / 0.25);
+  border: 1px solid rgb(15 107 92 / 0.4);
 }
 .btn-row {
   display: flex;
@@ -335,9 +357,9 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
 .btn-ghost {
   font: inherit;
   padding: 0.55em 1em;
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid rgb(17 20 19 / 0.3);
+  background: #fff;
+  color: var(--accent);
+  border: 1px solid var(--accent);
 }
 .btn-ghost:disabled {
   opacity: 0.5;
@@ -362,7 +384,8 @@ p { margin: 0 0 1.1em; max-width: var(--measure); }
   margin-top: 1.2rem;
 }
 .analysis-grid .card {
-  background: var(--surface);
+  background: #e6f0ea;
+  border-left: 3px solid var(--accent);
   padding: 1rem 1.2rem;
 }
 .analysis-grid h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
