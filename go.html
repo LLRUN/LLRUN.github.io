@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 围棋 — LLRUN</title>
-<meta name="description" content="19 路围棋：和内置 AI 对弈或本机双人下，支持提子、打劫、禁入点、停一手、悔棋、认输与数子法。">
+<meta name="description" content="AI 围棋：浏览器里的 19 路围棋规则引擎与启发式 AI，支持提子、打劫、禁入点、停一手、悔棋、认输与数子法。">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,71 +19,213 @@
   </nav>
 </header>
 
+<nav class="gf-subnav" aria-label="页内导航">
+  <div class="gf-subnav-in">
+    <a class="gf-subnav-brand" href="#top">AI 围棋</a>
+    <div class="gf-subnav-links">
+      <a href="#features">主要功能</a>
+      <a href="#innovations">创新点</a>
+      <a href="#play">对弈演示</a>
+      <a href="#benchmarks">实测数据</a>
+      <a href="#engines">能力对比</a>
+    </div>
+  </div>
+</nav>
+
 <main id="main">
 
-  <section class="go" id="game">
-    <h1>AI 围棋</h1>
-
-    <div class="go-controls">
-      <label class="field"><span>对局模式</span>
-        <select id="mode">
-          <option value="ai" selected>人机对弈（AI 执白）</option>
-          <option value="two">双人对弈（本机）</option>
-        </select>
-      </label>
-      <label class="field"><span>棋力</span>
-        <select id="strength">
-          <option value="easy">入门（更随机）</option>
-          <option value="normal" selected>普通</option>
-        </select>
-      </label>
-      <label class="field"><span>贴目</span>
-        <input id="komi" type="text" value="6.5" inputmode="decimal" aria-label="贴目">
-      </label>
+  <section class="gf-hero" id="top">
+    <div class="gf-hero-copy">
+      <p class="gf-kicker">Go Engine · 19×19 · No Backend</p>
+      <h1>AI 围棋</h1>
+      <p class="gf-lead">在浏览器里下完一盘完整的围棋。规则引擎、启发式 AI 和候选着法评分，全部装进一个静态页面。</p>
+      <div class="gf-hero-actions">
+        <a class="btn" href="#play">开始对弈</a>
+        <a class="btn-plain" href="#features">主要功能</a>
+      </div>
+      <p class="gf-hero-links">
+        <a href="https://github.com/LLRUN/LLRUN.github.io" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+        <a href="mlp.html">MLP 代码页</a>
+      </p>
+      <ul class="gf-hero-meta">
+        <li><b>19 × 19</b><span>棋盘</span></li>
+        <li><b>0.8 ms</b><span>AI 单步决策</span></li>
+        <li><b>0 依赖</b><span>纯静态运行</span></li>
+      </ul>
     </div>
-
-    <div class="board-wrap">
-      <svg class="board-svg" id="go-board" viewBox="0 0 100 100" role="img"
-           aria-label="19 路围棋棋盘，含 9 个星位，点击交叉点落子">
+    <div class="gf-hero-art" aria-hidden="true">
+      <svg class="hero-board" viewBox="0 0 100 100">
         <defs>
-          <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
+          <pattern id="hero-grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
             <path d="M0 0 H5 M0 0 V5" fill="none" stroke="currentColor" stroke-width="0.2"/>
           </pattern>
         </defs>
-        <rect x="5" y="5" width="90" height="90" fill="url(#grid)"/>
+        <rect x="5" y="5" width="90" height="90" fill="url(#hero-grid)"/>
         <rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-width="0.35"/>
         <g fill="currentColor">
           <circle cx="20" cy="20" r="0.85"/><circle cx="50" cy="20" r="0.85"/><circle cx="80" cy="20" r="0.85"/>
           <circle cx="20" cy="50" r="0.85"/><circle cx="50" cy="50" r="0.85"/><circle cx="80" cy="50" r="0.85"/>
           <circle cx="20" cy="80" r="0.85"/><circle cx="50" cy="80" r="0.85"/><circle cx="80" cy="80" r="0.85"/>
         </g>
-        <g id="go-labels" class="board-labels"></g>
-        <g id="go-stones" class="board-stones"></g>
+        <circle cx="20" cy="20" r="2.15" fill="#111413"/>
+        <circle cx="80" cy="80" r="2.15" fill="#111413"/>
+        <circle cx="50" cy="50" r="2.15" fill="#111413"/>
+        <circle cx="80" cy="20" r="2.15" fill="#f7f7f5" stroke="#111413" stroke-width="0.25"/>
+        <circle cx="20" cy="80" r="2.15" fill="#f7f7f5" stroke="#111413" stroke-width="0.25"/>
+        <circle cx="20" cy="50" r="2.15" fill="#f7f7f5" stroke="#111413" stroke-width="0.25"/>
+        <circle cx="50" cy="50" r="1.05" fill="none" stroke="#0f6b5c" stroke-width="0.45"/>
       </svg>
     </div>
+  </section>
 
-    <div class="btn-row">
-      <button class="btn-primary" id="btn-start">开始对局</button>
-      <button class="btn-ghost" id="btn-pass">停一手</button>
-      <button class="btn-ghost" id="btn-undo">悔棋</button>
-      <button class="btn-ghost" id="btn-resign">认输</button>
+  <section class="gf-section" id="features">
+    <header class="gf-chapter">
+      <span class="gf-num">01</span>
+      <h2>主要功能</h2>
+      <span class="gf-en">Features</span>
+    </header>
+    <div class="gf-features">
+      <article class="gf-feature">
+        <h3>完整规则引擎</h3>
+        <p>提子、打劫、禁入点、停一手、认输、悔棋、数子法都在浏览器本地完成；连续两次停一手自动终局并按贴目结算。</p>
+      </article>
+      <article class="gf-feature">
+        <h3>人机与双人模式</h3>
+        <p>默认你执黑、内置 AI 执白；一键切换为本机双人对弈，两个人轮流在同一块棋盘上落子。</p>
+      </article>
+      <article class="gf-feature">
+        <h3>可调棋力与贴目</h3>
+        <p>入门 / 普通两档随机强度；贴目默认 6.5，可自行填写，新的贴目在下一局生效。</p>
+      </article>
+      <article class="gf-feature">
+        <h3>实时对局信息</h3>
+        <p>手数、用时、轮到谁、双方提子数实时更新；走子记录带坐标与提子数，可折叠收起。</p>
+      </article>
+      <article class="gf-feature">
+        <h3>可解释分析</h3>
+        <p>每次 AI 落子都会给出落点和候选着法评分，面板上直接看到它为什么选这里。</p>
+      </article>
+      <article class="gf-feature">
+        <h3>零依赖纯静态</h3>
+        <p>原生 HTML / CSS / JavaScript，不加载框架、不请求任何接口；页面加载完成后断网也能继续下。</p>
+      </article>
     </div>
+  </section>
 
-    <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
+  <section class="gf-section" id="innovations">
+    <header class="gf-chapter">
+      <span class="gf-num">02</span>
+      <h2>创新点</h2>
+      <span class="gf-en">Innovations</span>
+    </header>
+    <ol class="gf-innov">
+      <li>
+        <span class="gf-innov-num">01</span>
+        <div>
+          <h3>两步式送吃核查</h3>
+          <p>轻量 AI 通常只数“落子后自己还剩几口气”。这里会在模拟落子后再替对手下一手：确认真的会被提掉才重罚，否则只当作可弃之子，避免把“该弃的棋”误判成“必须救的棋”。</p>
+        </div>
+      </li>
+      <li>
+        <span class="gf-innov-num">02</span>
+        <div>
+          <h3>真眼与假眼识别</h3>
+          <p>把棋盘边界当作己方墙，再检查四个斜角，区分真眼与假眼。AI 不会往自己的真眼里填子，也不会在边角误判。</p>
+        </div>
+      </li>
+      <li>
+        <span class="gf-innov-num">03</span>
+        <div>
+          <h3>可完整撤回的状态快照</h3>
+          <p>每一手同时保存盘面、提子数、打劫点、停手与终局状态。悔棋能一次还原到落子前，人机模式下会连撤两手，直接回到你行棋。</p>
+        </div>
+      </li>
+      <li>
+        <span class="gf-innov-num">04</span>
+        <div>
+          <h3>一个引擎，三种用途</h3>
+          <p>同一套 GoEngine 既驱动页面交互，也供 AI 试下模拟，还能在 Node 里跑自对弈基准测试；页面、AI 与测试共用同一份规则，行为一致。</p>
+        </div>
+      </li>
+      <li>
+        <span class="gf-innov-num">05</span>
+        <div>
+          <h3>可解释的启发式决策</h3>
+          <p>提子、救棋、打吃、气数、边线与星位偏好都折算成分值，候选点和评分直接展示；不依赖云端服务，过程透明、结果可复现。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 
-    <dl class="info-row">
-      <div><dt>手数</dt><dd id="info-moves">0</dd></div>
-      <div><dt>用时</dt><dd id="info-time">00:00</dd></div>
-      <div><dt>轮到</dt><dd id="info-turn">黑棋（你）</dd></div>
-      <div><dt>提子</dt><dd id="info-captures">黑 0 · 白 0</dd></div>
-    </dl>
+  <section class="gf-section" id="play">
+    <header class="gf-chapter">
+      <span class="gf-num">03</span>
+      <h2>对弈演示</h2>
+      <span class="gf-en">Play</span>
+    </header>
+    <div class="play-grid">
+      <div class="board-wrap">
+        <svg class="board-svg" id="go-board" viewBox="0 0 100 100" role="img"
+             aria-label="19 路围棋棋盘，含 9 个星位，点击交叉点落子">
+          <defs>
+            <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse" x="5" y="5">
+              <path d="M0 0 H5 M0 0 V5" fill="none" stroke="currentColor" stroke-width="0.2"/>
+            </pattern>
+          </defs>
+          <rect x="5" y="5" width="90" height="90" fill="url(#grid)"/>
+          <rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-width="0.35"/>
+          <g fill="currentColor">
+            <circle cx="20" cy="20" r="0.85"/><circle cx="50" cy="20" r="0.85"/><circle cx="80" cy="20" r="0.85"/>
+            <circle cx="20" cy="50" r="0.85"/><circle cx="50" cy="50" r="0.85"/><circle cx="80" cy="50" r="0.85"/>
+            <circle cx="20" cy="80" r="0.85"/><circle cx="50" cy="80" r="0.85"/><circle cx="80" cy="80" r="0.85"/>
+          </g>
+          <g id="go-labels" class="board-labels"></g>
+          <g id="go-stones" class="board-stones"></g>
+        </svg>
+      </div>
+
+      <aside class="play-side">
+        <div class="go-controls">
+          <label class="field"><span>对局模式</span>
+            <select id="mode">
+              <option value="ai" selected>人机对弈（AI 执白）</option>
+              <option value="two">双人对弈（本机）</option>
+            </select>
+          </label>
+          <label class="field"><span>棋力</span>
+            <select id="strength">
+              <option value="easy">入门（更随机）</option>
+              <option value="normal" selected>普通</option>
+            </select>
+          </label>
+          <label class="field"><span>贴目</span>
+            <input id="komi" type="text" value="6.5" inputmode="decimal" aria-label="贴目">
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-start">开始对局</button>
+          <button class="btn-ghost" id="btn-pass">停一手</button>
+          <button class="btn-ghost" id="btn-undo">悔棋</button>
+          <button class="btn-ghost" id="btn-resign">认输</button>
+        </div>
+
+        <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
+
+        <dl class="info-row">
+          <div><dt>手数</dt><dd id="info-moves">0</dd></div>
+          <div><dt>用时</dt><dd id="info-time">00:00</dd></div>
+          <div><dt>轮到</dt><dd id="info-turn">黑棋（你）</dd></div>
+          <div><dt>提子</dt><dd id="info-captures">黑 0 · 白 0</dd></div>
+        </dl>
+      </aside>
+    </div>
 
     <div class="go-panels">
       <details class="box" id="moves-box" open>
         <summary>走子记录</summary>
         <ol class="moves" id="move-list"><li>尚无着法</li></ol>
       </details>
-
       <details class="box" id="analysis-box" open>
         <summary>分析</summary>
         <dl class="analysis-list">
@@ -91,6 +233,83 @@
           <div><dt>候选着法</dt><dd id="ai-candidates">—</dd></div>
         </dl>
       </details>
+    </div>
+  </section>
+
+  <section class="gf-section" id="benchmarks">
+    <header class="gf-chapter">
+      <span class="gf-num">04</span>
+      <h2>实测数据</h2>
+      <span class="gf-en">Benchmarks</span>
+    </header>
+    <div class="bench-grid">
+      <div class="bench-copy">
+        <p class="gf-meta">SELF-PLAY / NOISE 3 / SWAPPED COLORS</p>
+        <p class="bench-big">28:2</p>
+        <h3>新 AI 对上一代启发式 AI</h3>
+        <p>9 路 30 局 28 胜 2 负，19 路 6 局 6 胜 0 负。同一规则引擎、同一随机噪声、交换黑白，每局随机开局 4 手。</p>
+      </div>
+      <div class="bench-panel">
+        <div class="bench-row"><span>9 路 · 30 局</span><b>28 : 2</b></div>
+        <div class="bench-row"><span>19 路 · 6 局</span><b>6 : 0</b></div>
+        <div class="bench-row"><span>19 路中盘 · 单步决策</span><b>0.8 ms</b></div>
+        <div class="bench-row"><span>页面应手延迟（含展示延迟）</span><b>400 ms</b></div>
+      </div>
+    </div>
+    <div class="test-strip">
+      <div><b>12 / 12</b><span>规则单测</span></div>
+      <div><b>13 / 13</b><span>AI 单测</span></div>
+      <div><b>36</b><span>自对弈局数</span></div>
+      <div><b>0</b><span>外部依赖</span></div>
+    </div>
+    <details class="gf-note">
+      <summary>测试条件与局限</summary>
+      <p>自对弈在 Node.js 24 下运行，9 路与 19 路分别 30 / 6 局，双方噪声均为 3，每局随机 4 手开局后由 AI 交替行棋；单步耗时取 19 路中盘 40 手后的 5 步平均。AI 是启发式规则，不是神经网络；数子法按盘面活子计算（死子需先提干净），只支持简单劫。</p>
+    </details>
+  </section>
+
+  <section class="gf-section" id="engines">
+    <header class="gf-chapter">
+      <span class="gf-num">05</span>
+      <h2>能力对比</h2>
+      <span class="gf-en">Capabilities</span>
+    </header>
+    <div class="cap-scroll">
+      <table class="cap-table">
+        <thead>
+          <tr>
+            <th>能力</th>
+            <th class="cap-this">本页引擎</th>
+            <th>KataGo（本地）</th>
+            <th>云 AI API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>完整规则（提子 / 打劫 / 禁入点 / 停一手 / 数子）</th><td class="cap-this">✓</td><td>✓</td><td>需自行校验</td></tr>
+          <tr><th>浏览器内运行，无需后端</th><td class="cap-this">✓</td><td>✗</td><td>✓（需 Key）</td></tr>
+          <tr><th>断网可用</th><td class="cap-this">✓</td><td>安装后 ✓</td><td>✗</td></tr>
+          <tr><th>单步决策延迟</th><td class="cap-this">≈ 0.8 ms</td><td>视硬件与算力设置</td><td>约数秒</td></tr>
+          <tr><th>棋力水平</th><td class="cap-this">入门（启发式）</td><td>职业级</td><td>弱（通用模型不擅围棋）</td></tr>
+          <tr><th>候选着法可解释</th><td class="cap-this">✓ 显示评分</td><td>需分析模式</td><td>不稳定</td></tr>
+          <tr><th>部署成本</th><td class="cap-this">零</td><td>需 GPU 或本地安装</td><td>需 Key 与计费</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap-note">✓ 表示支持或具备。本页引擎数据来自本地实测；“KataGo（本地）”与“云 AI API”两列为一般情况说明，未做同条件对比。</p>
+  </section>
+
+  <section class="gf-dark" id="resources">
+    <div class="gf-dark-in">
+      <div>
+        <p class="gf-dark-kicker">AI 围棋 / 资源</p>
+        <h2>源码与相关页面</h2>
+      </div>
+      <ul class="gf-dark-links">
+        <li><a href="https://github.com/LLRUN/LLRUN.github.io" target="_blank" rel="noopener">GitHub 仓库 <span>↗</span></a></li>
+        <li><a href="mlp.html">MLP 代码页 <span>↗</span></a></li>
+        <li><a href="index.html">回到主页 <span>→</span></a></li>
+        <li><a href="#top">回到顶部 <span>↑</span></a></li>
+      </ul>
     </div>
   </section>
 
